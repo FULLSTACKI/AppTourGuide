@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { adminDishesService } from '../../services/adminService';
+import { adminDishesService } from '../../api/adminService';
 import type { DishTranslationInput } from '../../types/admin';
 
 const LANGS = [

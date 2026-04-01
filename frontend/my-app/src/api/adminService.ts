@@ -36,12 +36,10 @@ function buildPlaceFormData(payload: PlaceCreatePayload): FormData {
   fd.append('PriceRange', payload.priceRange);
   fd.append('SourceLanguageCode', payload.sourceLanguageCode);
 
-  // Map the single translation into index 0 of the C# List<CreatePlaceTranslationRequest>.
   fd.append('Translations[0].LanguageCode', payload.sourceLanguageCode);
   fd.append('Translations[0].Name', payload.translation.name);
   fd.append('Translations[0].Description', payload.translation.description);
 
-  // Attach the cover image file if one was selected.
   if (payload.coverImage) {
     fd.append('coverImage', payload.coverImage, payload.coverImage.name);
   }
@@ -56,13 +54,11 @@ export const adminPlacesService = {
   getById: (id: string, lang = 'en') =>
     http.get<AdminPlaceRow>(`/api/places/${id}`, { params: { lang } }).then(r => r.data),
 
-  /** Send as multipart/form-data to match [FromForm] + IFormFile on the backend. */
   create: (payload: PlaceCreatePayload) =>
     http.post<AdminPlaceRow>('/api/places', buildPlaceFormData(payload), {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then(r => r.data),
 
-  /** Send as multipart/form-data to match [FromForm] + IFormFile on the backend. */
   update: (id: string, payload: PlaceCreatePayload) =>
     http.put<AdminPlaceRow>(`/api/places/${id}`, buildPlaceFormData(payload), {
       headers: { 'Content-Type': 'multipart/form-data' },

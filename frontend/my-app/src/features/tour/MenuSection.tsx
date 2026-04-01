@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import type { DishDto } from '../../types/tour';
-import { dishesService } from '../../services/tourService';
+import { dishesService } from '../../api/tourService';
 import { useCommunicationBillStore } from '../../stores/useCommunicationBillStore';
 import { useShallow } from 'zustand/react/shallow';
-import { t } from './tourLabels';
+import { t } from '../../utils/tourLabels';
 
 /** Renders converted price prominently with original VND below for transparency. */
 const DishPrice: React.FC<{ dish: DishDto; size?: 'sm' | 'base' }> = ({ dish, size = 'sm' }) => {

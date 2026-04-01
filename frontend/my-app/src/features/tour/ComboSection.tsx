@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import type { ComboDto, DishDto } from '../../types/tour';
-import { combosService } from '../../services/tourService';
+import { combosService } from '../../api/tourService';
 import { useCommunicationBillStore } from '../../stores/useCommunicationBillStore';
-import { t } from './tourLabels';
+import { t } from '../../utils/tourLabels';
 
 // ─── Shared price renderer (reused by ComboCard & included dishes) ───
 

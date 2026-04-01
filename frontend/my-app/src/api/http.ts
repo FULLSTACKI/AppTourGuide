@@ -6,7 +6,6 @@ export const API_BASE =
 export const http = axios.create({
   baseURL: API_BASE.replace(/\/+$/, ""),
   timeout: 20000,
-  // THÊM DÒNG NÀY VÀO:
   headers: {
     "ngrok-skip-browser-warning": "true",
   },
@@ -17,7 +16,6 @@ http.interceptors.request.use((config) => {
   if (token) {
     config.headers = config.headers ?? {};
     config.headers.Authorization = `Bearer ${token}`;
-    // Đảm bảo header skip warning cũng có mặt trong interceptor nếu cần
     config.headers["ngrok-skip-browser-warning"] = "true";
   }
   return config;

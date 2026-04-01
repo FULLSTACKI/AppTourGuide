@@ -1,6 +1,6 @@
 import React from 'react';
 import type { DishDto } from '../../types/tour';
-import { t } from './tourLabels';
+import { t } from '../../utils/tourLabels';
 
 interface ShowToStaffCardProps {
   dishes: DishDto[];

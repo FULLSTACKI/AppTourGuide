@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from './AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
   { to: '/admin/places', label: 'Manage Places', icon: '📍' },
   { to: '/admin/dishes', label: 'Manage Dishes', icon: '🍽' },
+  { to: '/admin/menu-items', label: 'Menu Items', icon: '📋' },
 ];
 
 const AdminLayout: React.FC = () => {

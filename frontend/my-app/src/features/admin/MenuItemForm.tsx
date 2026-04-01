@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { adminMenuItemsService } from '../../services/adminService';
+import { adminMenuItemsService } from '../../api/adminService';
 import type { MenuItemTranslationInput } from '../../types/admin';
 
 const LANGS = [

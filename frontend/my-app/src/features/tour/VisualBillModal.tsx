@@ -8,7 +8,7 @@ import {
   selectCurrencyCode,
 } from '../../stores/useCommunicationBillStore';
 import { useShallow } from 'zustand/react/shallow';
-import { t } from './tourLabels';
+import { t } from '../../utils/tourLabels';
 
 interface VisualBillModalProps {
   lang: string;

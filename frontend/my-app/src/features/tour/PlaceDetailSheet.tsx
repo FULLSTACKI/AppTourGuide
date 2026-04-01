@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import type { PlaceDto } from '../../types/tour';
-import { t } from './tourLabels';
+import { t } from '../../utils/tourLabels';
 import MenuSection from './MenuSection';
 import ComboSection from './ComboSection';
 import VisualBillModal from './VisualBillModal';

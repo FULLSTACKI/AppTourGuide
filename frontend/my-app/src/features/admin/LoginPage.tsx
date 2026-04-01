@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from './AuthContext';
-import { authService } from '../../services/adminService';
+import { useAuth } from '../../context/AuthContext';
+import { authService } from '../../api/adminService';
 
 const LoginPage: React.FC = () => {
   const { login } = useAuth();

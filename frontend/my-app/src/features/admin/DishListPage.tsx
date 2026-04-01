@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { adminPlacesService, adminDishesService } from '../../services/adminService';
+import { adminPlacesService, adminDishesService } from '../../api/adminService';
 import type { AdminPlaceRow, AdminDishRow } from '../../types/admin';
 
 const DishListPage: React.FC = () => {

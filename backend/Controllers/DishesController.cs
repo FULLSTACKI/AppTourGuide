@@ -78,6 +78,13 @@ public class DishesController : ControllerBase
         return Ok(related);
     }
 
+    [HttpGet("dishes/by-place/{placeId:guid}")]
+    public async Task<ActionResult<List<DishDto>>> GetByPlace(Guid placeId, [FromQuery] string lang = "en")
+    {
+        var dishes = await _queryService.GetByPlaceIdAsync(placeId, lang);
+        return Ok(dishes);
+    }
+
     [ServiceFilter(typeof(RequireAuthFilter))]
     [HttpPost("dishes")]
     public async Task<ActionResult<DishDto>> Create([FromBody] CreateDishRequest req)
