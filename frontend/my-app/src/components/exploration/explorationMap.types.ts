@@ -1,4 +1,4 @@
-import type { PlaceDto } from '../../../types/tour';
+import type { PlaceDto } from '../../types/tour';
 
 // ─── Shared Primitives ────────────────────────────────────────────────────────
 

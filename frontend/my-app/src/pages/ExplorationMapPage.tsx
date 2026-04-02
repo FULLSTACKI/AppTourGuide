@@ -1,13 +1,14 @@
 import React, { useState, useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
-import SearchBar from './SearchBar';
-import MapContainer from './MapContainer';
-import NearbyPlaces from './NearbyPlaces';
-import BottomTabBar from './BottomTabBar';
+import SearchBar from '../components/exploration/SearchBar';
+import MapContainer from '../components/exploration/MapContainer';
+import NearbyPlaces from '../components/exploration/NearbyPlaces';
+import BottomTabBar from '../components/exploration/BottomTabBar';
 
-import type { MapMarker, NearbyPlaceSummary, BottomTab } from './explorationMap.types';
+import type { MapMarker, NearbyPlaceSummary, BottomTab } from '../components/exploration/explorationMap.types';
 
-// ─── Mock data (replace with API calls in Phase 2) ────────────────────────────
+// ─── Mock data (replace with API calls when wiring up) ────────────────────────
 
 const MOCK_MARKERS: MapMarker[] = [
   {
@@ -54,12 +55,27 @@ const MOCK_NEARBY: NearbyPlaceSummary[] = [
   },
 ];
 
-// ─── ExplorationMap ───────────────────────────────────────────────────────────
+// ─── Tab → route mapping ─────────────────────────────────────────────────────
 
-const ExplorationMap: React.FC = () => {
+const TAB_ROUTES: Record<BottomTab, string> = {
+  explore: '/explore',
+  translate: '/translate',
+  orders: '/orders',
+};
+
+// ─── ExplorationMapPage ───────────────────────────────────────────────────────
+
+const ExplorationMapPage: React.FC = () => {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
   const [searchValue, setSearchValue] = useState<string>('');
   const [activePlaceId, setActivePlaceId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<BottomTab>('explore');
+
+  // Derive active tab from the current URL path.
+  const activeTab: BottomTab =
+    (Object.entries(TAB_ROUTES).find(([, path]) => pathname.startsWith(path))?.[0] as BottomTab) ??
+    'explore';
 
   // Sync active state onto markers
   const markers: MapMarker[] = MOCK_MARKERS.map(m => ({
@@ -68,8 +84,7 @@ const ExplorationMap: React.FC = () => {
   }));
 
   const handleSearch = useCallback((query: string) => {
-    // Phase 2: call search API
-    console.log('[ExplorationMap] search:', query);
+    console.log('[ExplorationMapPage] search:', query);
   }, []);
 
   const handleMarkerPress = useCallback((placeId: string) => {
@@ -81,13 +96,16 @@ const ExplorationMap: React.FC = () => {
   }, []);
 
   const handlePlayStory = useCallback((place: NearbyPlaceSummary) => {
-    // Phase 2: open audio story player
-    console.log('[ExplorationMap] play story:', place.id);
+    console.log('[ExplorationMapPage] play story:', place.id);
   }, []);
 
   const handlePlaceDetail = useCallback(() => {
-    // Phase 2: open PlaceDetailSheet
+    // TODO: open PlaceDetailSheet
   }, []);
+
+  const handleTabChange = useCallback((tab: BottomTab) => {
+    navigate(TAB_ROUTES[tab]);
+  }, [navigate]);
 
   return (
     /**
@@ -96,10 +114,6 @@ const ExplorationMap: React.FC = () => {
      *   [MapContainer – fills the upper ~45% of the screen]
      *   [NearbyPlaces – white sheet, scrollable, fills lower portion]
      *   [BottomTabBar – fixed at very bottom]
-     *
-     * Matches the image exactly: no top Navbar visible,
-     * map is the background, search floats over it,
-     * bottom sheet scrolls, tab bar is pinned.
      */
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-white">
       {/* ── Map zone (upper portion) ──────────────────────────────────────── */}
@@ -119,7 +133,7 @@ const ExplorationMap: React.FC = () => {
             onChange={setSearchValue}
             onSearch={handleSearch}
             onClear={() => setSearchValue('')}
-            onVoiceSearch={() => console.log('[ExplorationMap] voice search')}
+            onVoiceSearch={() => console.log('[ExplorationMapPage] voice search')}
             placeholder="Tim quan hoac mon ngon..."
           />
         </div>
@@ -143,9 +157,9 @@ const ExplorationMap: React.FC = () => {
       </div>
 
       {/* ── Bottom tab bar ────────────────────────────────────────────────── */}
-      <BottomTabBar activeTab={activeTab} onTabChange={setActiveTab} />
+      <BottomTabBar activeTab={activeTab} onTabChange={handleTabChange} />
     </div>
   );
 };
 
-export default ExplorationMap;
+export default ExplorationMapPage;

@@ -133,7 +133,7 @@ const MenuSection: React.FC<MenuSectionProps> = ({
         </span>
       </div>
 
-      {/* ─── Dietary filter chips ─────────────────────── */}
+      {/* ─── Dietary filter chips ─────────────────────────── */}
       <div className="flex flex-wrap gap-2 mb-4">
         {DIETARY_OPTIONS.map(key => {
           const active = activeFilters.has(key);

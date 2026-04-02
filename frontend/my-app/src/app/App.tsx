@@ -1,16 +1,17 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import TourMapPage from '../features/tour/TourMapPage';
+import ExplorationMapPage from '../pages/ExplorationMapPage';
+import TourMapPage from '../pages/TourMapPage';
 import { AuthProvider } from '../context/AuthContext';
-import ProtectedRoute from '../features/admin/ProtectedRoute';
-import LoginPage from '../features/admin/LoginPage';
-import AdminLayout from '../features/admin/AdminLayout';
-import PlaceListPage from '../features/admin/PlaceListPage';
-import PlaceForm from '../features/admin/PlaceForm';
-import DishListPage from '../features/admin/DishListPage';
-import DishForm from '../features/admin/DishForm';
-import MenuItemListPage from '../features/admin/MenuItemListPage';
-import MenuItemForm from '../features/admin/MenuItemForm';
+import ProtectedRoute from '../components/admin/ProtectedRoute';
+import LoginPage from '../pages/admin/LoginPage';
+import AdminLayout from '../components/admin/AdminLayout';
+import PlaceListPage from '../pages/admin/PlaceListPage';
+import PlaceForm from '../pages/admin/PlaceForm';
+import DishListPage from '../pages/admin/DishListPage';
+import DishForm from '../pages/admin/DishForm';
+import MenuItemListPage from '../pages/admin/MenuItemListPage';
+import MenuItemForm from '../pages/admin/MenuItemForm';
 
 export const App: React.FC = () => {
   return (
@@ -18,7 +19,8 @@ export const App: React.FC = () => {
       <AuthProvider>
         <Routes>
           {/* Public tourist routes */}
-          <Route path="/" element={<Navigate to="/tour" replace />} />
+          <Route path="/" element={<Navigate to="/explore" replace />} />
+          <Route path="explore" element={<ExplorationMapPage />} />
           <Route path="tour" element={<TourMapPage />} />
 
           {/* Admin auth */}

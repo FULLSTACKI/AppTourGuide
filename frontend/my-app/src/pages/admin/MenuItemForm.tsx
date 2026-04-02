@@ -179,7 +179,7 @@ const MenuItemForm: React.FC = () => {
                   type="checkbox"
                   checked={isRecommended}
                   onChange={e => setIsRecommended(e.target.checked)}
-                  title="Mark as recommended"
+                  aria-label="Mark as recommended"
                   className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-400"
                 />
                 <span className="text-sm text-gray-700 font-medium">⭐ Recommended</span>
