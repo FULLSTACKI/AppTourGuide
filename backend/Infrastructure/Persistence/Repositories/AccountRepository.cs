@@ -25,7 +25,8 @@ namespace TourGuideBackend.Infrastructure.Persistence.Repositories
             return new Account(
                 accountModel.Username,
                 accountModel.Password,
-                accountModel.Role
+                accountModel.Role,
+                accountModel.PlaceId
             );
         }
     }

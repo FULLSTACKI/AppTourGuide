@@ -28,6 +28,12 @@ namespace TourGuideBackend.Infrastructure.Persistence.Repositories
                 ?? throw new KeyNotFoundException($"Dish {dish.Id} not found");
 
             existing.ImageUrl = dish.ImageUrl;
+            existing.BasePrice = dish.BasePrice;
+            existing.IsRecommended = dish.IsRecommended;
+            existing.DietaryTags = dish.DietaryTags;
+            existing.IsAvailable = dish.IsAvailable;
+            existing.ApprovalStatus = dish.ApprovalStatus;
+            existing.RejectionReason = dish.RejectionReason;
 
             // Replace translations
             _db.DishTranslations.RemoveRange(existing.Translations);

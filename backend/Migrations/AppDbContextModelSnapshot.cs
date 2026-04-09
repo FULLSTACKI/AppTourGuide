@@ -22,6 +22,200 @@ namespace TourGuideBackend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.Bill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ClientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("VND");
+
+                    b.Property<string>("DeviceFingerprint")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("GuestName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PaymentMethod")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<Guid>("PlaceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("TableId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.ToTable("Bills");
+                });
+
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.BillAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid>("BillId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<int>("FromStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("ToStatus")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillId");
+
+                    b.ToTable("BillAudits");
+                });
+
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.BillItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BillId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ComboId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DishId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillId");
+
+                    b.HasIndex("ComboId");
+
+                    b.HasIndex("DishId");
+
+                    b.ToTable("BillItems");
+                });
+
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.Client", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("LoyaltyPoints")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid?>("PlaceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Clients");
+                });
+
             modelBuilder.Entity("TourGuideBackend.Domain.Entities.Combo", b =>
                 {
                     b.Property<Guid>("Id")
@@ -107,9 +301,19 @@ namespace TourGuideBackend.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ApprovalStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<decimal>("BasePrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
 
                     b.Property<string>("DietaryTags")
                         .IsRequired()
@@ -121,11 +325,20 @@ namespace TourGuideBackend.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<bool>("IsAvailable")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.Property<bool>("IsRecommended")
                         .HasColumnType("boolean");
 
                     b.Property<Guid>("PlaceId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.HasKey("Id");
 
@@ -188,74 +401,31 @@ namespace TourGuideBackend.Migrations
                     b.ToTable("DishTranslations");
                 });
 
-            modelBuilder.Entity("TourGuideBackend.Domain.Entities.MenuItem", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("BasePrice")
-                        .HasColumnType("numeric");
-
-                    b.Property<string>("DietaryTags")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("ImageUrl")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsRecommended")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid>("PlaceId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PlaceId");
-
-                    b.ToTable("MenuItems");
-                });
-
-            modelBuilder.Entity("TourGuideBackend.Domain.Entities.MenuItemTranslation", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("LanguageCode")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("MenuItemId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MenuItemId");
-
-                    b.ToTable("MenuItemTranslations");
-                });
-
             modelBuilder.Entity("TourGuideBackend.Domain.Entities.Place", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ApprovalStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("CoverImageUrl")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
@@ -267,6 +437,10 @@ namespace TourGuideBackend.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<bool>("Status")
                         .ValueGeneratedOnAdd()
@@ -315,6 +489,39 @@ namespace TourGuideBackend.Migrations
                     b.ToTable("PlaceTranslations");
                 });
 
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.SpamRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("DeviceFingerprint")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("PlaceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TableId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlaceId", "CreatedAt");
+
+                    b.ToTable("SpamRecords");
+                });
+
             modelBuilder.Entity("TourGuideBackend.Infrastructure.Persistence.Models.AccountModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -324,6 +531,9 @@ namespace TourGuideBackend.Migrations
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<Guid?>("PlaceId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Role")
                         .IsRequired()
@@ -335,6 +545,8 @@ namespace TourGuideBackend.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PlaceId");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -400,10 +612,54 @@ namespace TourGuideBackend.Migrations
                     b.ToTable("SessionTokens");
                 });
 
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.Bill", b =>
+                {
+                    b.HasOne("TourGuideBackend.Domain.Entities.Client", null)
+                        .WithMany("Bills")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.BillAudit", b =>
+                {
+                    b.HasOne("TourGuideBackend.Domain.Entities.Bill", "Bill")
+                        .WithMany("Audits")
+                        .HasForeignKey("BillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Bill");
+                });
+
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.BillItem", b =>
+                {
+                    b.HasOne("TourGuideBackend.Domain.Entities.Bill", "Bill")
+                        .WithMany("Items")
+                        .HasForeignKey("BillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TourGuideBackend.Domain.Entities.Combo", "Combo")
+                        .WithMany()
+                        .HasForeignKey("ComboId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("TourGuideBackend.Domain.Entities.Dish", "Dish")
+                        .WithMany()
+                        .HasForeignKey("DishId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Bill");
+
+                    b.Navigation("Combo");
+
+                    b.Navigation("Dish");
+                });
+
             modelBuilder.Entity("TourGuideBackend.Domain.Entities.Combo", b =>
                 {
                     b.HasOne("TourGuideBackend.Domain.Entities.Place", "Place")
-                        .WithMany()
+                        .WithMany("Combos")
                         .HasForeignKey("PlaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -420,7 +676,7 @@ namespace TourGuideBackend.Migrations
                         .IsRequired();
 
                     b.HasOne("TourGuideBackend.Domain.Entities.Dish", "Dish")
-                        .WithMany()
+                        .WithMany("ComboDishes")
                         .HasForeignKey("DishId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -455,7 +711,7 @@ namespace TourGuideBackend.Migrations
             modelBuilder.Entity("TourGuideBackend.Domain.Entities.DishRelation", b =>
                 {
                     b.HasOne("TourGuideBackend.Domain.Entities.Dish", "PrimaryDish")
-                        .WithMany()
+                        .WithMany("DishRelations")
                         .HasForeignKey("PrimaryDishId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -482,28 +738,6 @@ namespace TourGuideBackend.Migrations
                     b.Navigation("Dish");
                 });
 
-            modelBuilder.Entity("TourGuideBackend.Domain.Entities.MenuItem", b =>
-                {
-                    b.HasOne("TourGuideBackend.Domain.Entities.Place", "Place")
-                        .WithMany()
-                        .HasForeignKey("PlaceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Place");
-                });
-
-            modelBuilder.Entity("TourGuideBackend.Domain.Entities.MenuItemTranslation", b =>
-                {
-                    b.HasOne("TourGuideBackend.Domain.Entities.MenuItem", "MenuItem")
-                        .WithMany("Translations")
-                        .HasForeignKey("MenuItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("MenuItem");
-                });
-
             modelBuilder.Entity("TourGuideBackend.Domain.Entities.PlaceTranslation", b =>
                 {
                     b.HasOne("TourGuideBackend.Domain.Entities.Place", "Place")
@@ -511,6 +745,16 @@ namespace TourGuideBackend.Migrations
                         .HasForeignKey("PlaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Place");
+                });
+
+            modelBuilder.Entity("TourGuideBackend.Infrastructure.Persistence.Models.AccountModel", b =>
+                {
+                    b.HasOne("TourGuideBackend.Domain.Entities.Place", "Place")
+                        .WithMany("SellerAccounts")
+                        .HasForeignKey("PlaceId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Place");
                 });
@@ -526,6 +770,18 @@ namespace TourGuideBackend.Migrations
                     b.Navigation("Account");
                 });
 
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.Bill", b =>
+                {
+                    b.Navigation("Audits");
+
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("TourGuideBackend.Domain.Entities.Client", b =>
+                {
+                    b.Navigation("Bills");
+                });
+
             modelBuilder.Entity("TourGuideBackend.Domain.Entities.Combo", b =>
                 {
                     b.Navigation("ComboDishes");
@@ -535,17 +791,20 @@ namespace TourGuideBackend.Migrations
 
             modelBuilder.Entity("TourGuideBackend.Domain.Entities.Dish", b =>
                 {
-                    b.Navigation("Translations");
-                });
+                    b.Navigation("ComboDishes");
 
-            modelBuilder.Entity("TourGuideBackend.Domain.Entities.MenuItem", b =>
-                {
+                    b.Navigation("DishRelations");
+
                     b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("TourGuideBackend.Domain.Entities.Place", b =>
                 {
+                    b.Navigation("Combos");
+
                     b.Navigation("Dishes");
+
+                    b.Navigation("SellerAccounts");
 
                     b.Navigation("Translations");
                 });

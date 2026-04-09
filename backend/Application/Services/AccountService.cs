@@ -97,7 +97,8 @@ namespace TourGuideBackend.Application.Services
                 AccessToken = accessToken,
                 ProfileCode = null,
                 DisplayName = account.Username,
-                Role = account.Role
+                Role = account.Role,
+                PlaceId = account.PlaceId
             };
         }
     }

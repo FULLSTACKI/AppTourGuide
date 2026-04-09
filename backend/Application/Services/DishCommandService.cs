@@ -19,6 +19,10 @@ namespace TourGuideBackend.Application.Services
             {
                 PlaceId = req.PlaceId,
                 ImageUrl = req.ImageUrl,
+                BasePrice = req.BasePrice,
+                IsRecommended = req.IsRecommended,
+                DietaryTags = req.DietaryTags,
+                IsAvailable = req.IsAvailable,
                 Translations = req.Translations.Select(t => new DishTranslation
                 {
                     LanguageCode = t.LanguageCode,
@@ -37,6 +41,10 @@ namespace TourGuideBackend.Application.Services
             {
                 Id = id,
                 ImageUrl = req.ImageUrl,
+                BasePrice = req.BasePrice,
+                IsRecommended = req.IsRecommended,
+                DietaryTags = req.DietaryTags,
+                IsAvailable = req.IsAvailable,
                 Translations = req.Translations.Select(t => new DishTranslation
                 {
                     LanguageCode = t.LanguageCode,
@@ -56,12 +64,22 @@ namespace TourGuideBackend.Application.Services
 
         private static DishDto MapToDto(Dish d)
         {
+            var viTranslation = d.Translations.FirstOrDefault(t => t.LanguageCode == "vi");
             var translation = d.Translations.FirstOrDefault();
+
             return new DishDto
             {
                 Id = d.Id,
                 PlaceId = d.PlaceId,
                 ImageUrl = d.ImageUrl,
+                BasePrice = d.BasePrice,
+                IsRecommended = d.IsRecommended,
+                IsAvailable = d.IsAvailable,
+                DietaryTags = d.DietaryTags
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(t => t.ToLowerInvariant())
+                    .ToList(),
+                OriginalName = viTranslation?.Name ?? string.Empty,
                 Translation = translation == null ? null : new DishTranslationDto
                 {
                     Id = translation.Id,

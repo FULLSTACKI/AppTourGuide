@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TourGuideBackend.Domain.Entities;
+using TourGuideBackend.Domain.Enums;
 using TourGuideBackend.Domain.Repositories;
 
 namespace TourGuideBackend.Infrastructure.Persistence.Repositories
@@ -31,6 +32,15 @@ namespace TourGuideBackend.Infrastructure.Persistence.Repositories
                 .Include(p => p.Translations.Where(t => t.LanguageCode == languageCode))
                 .Include(p => p.Dishes)
                     .ThenInclude(d => d.Translations.Where(t => t.LanguageCode == languageCode))
+                .ToListAsync();
+        }
+
+        public async Task<List<Place>> GetPendingAsync()
+        {
+            return await _db.Places
+                .Include(p => p.Translations)
+                .Where(p => p.ApprovalStatus == ApprovalStatus.Pending)
+                .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
         }
     }

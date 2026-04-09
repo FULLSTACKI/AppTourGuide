@@ -25,5 +25,11 @@ namespace TourGuideBackend.Domain.Repositories
         /// including dual-language translations.
         /// </summary>
         Task<List<Dish>> GetRelatedDishesAsync(Guid dishId, string targetLang, string sourceLang = "vi");
+
+        /// <summary>
+        /// Fetches all dishes with <see cref="Enums.ApprovalStatus.Pending"/> status,
+        /// including translations for admin review.
+        /// </summary>
+        Task<List<Dish>> GetPendingAsync();
     }
 }

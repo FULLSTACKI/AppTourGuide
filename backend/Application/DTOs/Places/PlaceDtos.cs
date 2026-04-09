@@ -30,6 +30,7 @@ namespace TourGuideBackend.Application.DTOs.Places
         public string ImageUrl { get; set; } = string.Empty;
         public decimal BasePrice { get; set; }
         public bool IsRecommended { get; set; }
+        public bool IsAvailable { get; set; } = true;
         public List<string> DietaryTags { get; set; } = new();
 
         /// <summary>
@@ -191,6 +192,7 @@ namespace TourGuideBackend.Application.DTOs.Places
         public string ImageUrl { get; set; } = string.Empty;
         public decimal BasePrice { get; set; }
         public bool IsRecommended { get; set; }
+        public bool IsAvailable { get; set; } = true;
 
         /// <summary>
         /// Comma-separated dietary tags. Example: "seafood,spicy,peanut-free"
@@ -205,6 +207,7 @@ namespace TourGuideBackend.Application.DTOs.Places
         public string ImageUrl { get; set; } = string.Empty;
         public decimal BasePrice { get; set; }
         public bool IsRecommended { get; set; }
+        public bool IsAvailable { get; set; } = true;
         public string DietaryTags { get; set; } = string.Empty;
         public List<CreateDishTranslationRequest> Translations { get; set; } = new();
     }

@@ -9,17 +9,24 @@ namespace TourGuideBackend.Domain.Entities
         public string PasswordHash { get; }
         public string Role { get; }
 
-        public Account(string username, string passwordHash, string role)
+        /// <summary>
+        /// Optional link to a Place (physical location / food stall).
+        /// Seller accounts are bound to their stall; Admin accounts leave this null.
+        /// </summary>
+        public Guid? PlaceId { get; }
+
+        public Account(string username, string passwordHash, string role, Guid? placeId = null)
         {
             Username = username;
             PasswordHash = passwordHash;
             Role = role;
+            PlaceId = placeId;
         }
 
-        public static Account Create(string username, string password, string role)
+        public static Account Create(string username, string password, string role, Guid? placeId = null)
         {
             var hashedPassword = HashPassword(password);
-            return new Account(username, hashedPassword, role);
+            return new Account(username, hashedPassword, role, placeId);
         }
 
         public bool VerifyPassword(string reqPass)

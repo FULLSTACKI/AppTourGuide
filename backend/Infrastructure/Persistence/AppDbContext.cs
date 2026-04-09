@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using TourGuideBackend.Domain.Entities;
+using TourGuideBackend.Domain.Enums;
 using TourGuideBackend.Infrastructure.Persistence.Models;
 
 namespace TourGuideBackend.Infrastructure.Persistence
@@ -14,7 +15,6 @@ namespace TourGuideBackend.Infrastructure.Persistence
         public DbSet<AuditBaseModel> AuditLogs => Set<AuditBaseModel>();
         public DbSet<SessionTokenModel> SessionTokens => Set<SessionTokenModel>();
         public DbSet<AccountModel> Accounts => Set<AccountModel>();
-
         // Domain tables
         public DbSet<Place> Places => Set<Place>();
         public DbSet<PlaceTranslation> PlaceTranslations => Set<PlaceTranslation>();
@@ -24,8 +24,13 @@ namespace TourGuideBackend.Infrastructure.Persistence
         public DbSet<Combo> Combos => Set<Combo>();
         public DbSet<ComboTranslation> ComboTranslations => Set<ComboTranslation>();
         public DbSet<ComboDish> ComboDishes => Set<ComboDish>();
-        public DbSet<MenuItem> MenuItems => Set<MenuItem>();
-        public DbSet<MenuItemTranslation> MenuItemTranslations => Set<MenuItemTranslation>();
+
+        // Client / Billing tables
+        public DbSet<Client> Clients => Set<Client>();
+        public DbSet<Bill> Bills => Set<Bill>();
+        public DbSet<BillItem> BillItems => Set<BillItem>();
+        public DbSet<BillAudit> BillAudits => Set<BillAudit>();
+        public DbSet<SpamRecord> SpamRecords => Set<SpamRecord>();
 
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
@@ -96,6 +101,12 @@ namespace TourGuideBackend.Infrastructure.Persistence
                 entity.Property(e => e.PriceRange).HasMaxLength(50);
                 entity.Property(e => e.Status).HasDefaultValue(true);
 
+                // Operational / Approval (merged from Shop)
+                entity.Property(e => e.IsActive).HasDefaultValue(true);
+                entity.Property(e => e.ApprovalStatus).HasConversion<int>().HasDefaultValue(ApprovalStatus.Pending);
+                entity.Property(e => e.RejectionReason).HasMaxLength(1000);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+
                 entity.HasMany(e => e.Translations)
                     .WithOne(t => t.Place)
                     .HasForeignKey(t => t.PlaceId)
@@ -105,6 +116,16 @@ namespace TourGuideBackend.Infrastructure.Persistence
                     .WithOne(d => d.Place)
                     .HasForeignKey(d => d.PlaceId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(e => e.Combos)
+                    .WithOne(c => c.Place)
+                    .HasForeignKey(c => c.PlaceId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(e => e.SellerAccounts)
+                    .WithOne(a => a.Place)
+                    .HasForeignKey(a => a.PlaceId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<PlaceTranslation>(entity =>
@@ -125,11 +146,25 @@ namespace TourGuideBackend.Infrastructure.Persistence
                 entity.Property(e => e.ImageUrl).HasMaxLength(500);
                 entity.Property(e => e.BasePrice).HasPrecision(18, 2);
                 entity.Property(e => e.DietaryTags).HasMaxLength(500);
+                entity.Property(e => e.IsAvailable).HasDefaultValue(true);
+                entity.Property(e => e.ApprovalStatus).HasConversion<int>().HasDefaultValue(ApprovalStatus.Pending);
+                entity.Property(e => e.RejectionReason).HasMaxLength(1000);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
 
                 entity.HasMany(e => e.Translations)
                     .WithOne(t => t.Dish)
                     .HasForeignKey(t => t.DishId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(e => e.ComboDishes)
+                    .WithOne(cd => cd.Dish)
+                    .HasForeignKey(cd => cd.DishId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(e => e.DishRelations)
+                    .WithOne(dr => dr.PrimaryDish)
+                    .HasForeignKey(dr => dr.PrimaryDishId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<DishTranslation>(entity =>
@@ -149,10 +184,7 @@ namespace TourGuideBackend.Infrastructure.Persistence
 
                 entity.HasIndex(e => new { e.PrimaryDishId, e.RelatedDishId }).IsUnique();
 
-                entity.HasOne(e => e.PrimaryDish)
-                    .WithMany()
-                    .HasForeignKey(e => e.PrimaryDishId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                // PrimaryDish FK is configured via Dish.HasMany(DishRelations) above
 
                 entity.HasOne(e => e.RelatedDish)
                     .WithMany()
@@ -167,10 +199,7 @@ namespace TourGuideBackend.Infrastructure.Persistence
                 entity.Property(e => e.ImageUrl).HasMaxLength(500);
                 entity.Property(e => e.BasePrice).HasPrecision(18, 2);
 
-                entity.HasOne(e => e.Place)
-                    .WithMany()
-                    .HasForeignKey(e => e.PlaceId)
-                    .OnDelete(DeleteBehavior.Cascade);
+                // Place FK is configured via Place.HasMany(Combos) above
 
                 entity.HasMany(e => e.Translations)
                     .WithOne(t => t.Combo)
@@ -200,10 +229,7 @@ namespace TourGuideBackend.Infrastructure.Persistence
 
                 entity.HasIndex(e => new { e.ComboId, e.DishId }).IsUnique();
 
-                entity.HasOne(e => e.Dish)
-                    .WithMany()
-                    .HasForeignKey(e => e.DishId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                // Dish FK is configured via Dish.HasMany(ComboDishes) above
             });
 
             // Account
@@ -212,6 +238,7 @@ namespace TourGuideBackend.Infrastructure.Persistence
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Username).HasMaxLength(100).IsRequired();
                 entity.HasIndex(e => e.Username).IsUnique();
+                // PlaceId FK is configured via Place.HasMany(SellerAccounts) above
             });
 
             // SessionToken -> Account (N:1)
@@ -222,6 +249,92 @@ namespace TourGuideBackend.Infrastructure.Persistence
                     .WithMany()
                     .HasForeignKey(e => e.AccountId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ─── Client (multi-role: Client / Seller / Admin) ────────
+            modelBuilder.Entity<Client>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Email).HasMaxLength(200).IsRequired();
+                entity.HasIndex(e => e.Email).IsUnique();
+                entity.Property(e => e.PasswordHash).IsRequired();
+                entity.Property(e => e.DisplayName).HasMaxLength(150);
+                entity.Property(e => e.Phone).HasMaxLength(30);
+                entity.Property(e => e.Role).HasConversion<int>();
+                entity.Property(e => e.LoyaltyPoints).HasDefaultValue(0);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+
+                entity.HasMany(e => e.Bills)
+                    .WithOne()
+                    .HasForeignKey(b => b.ClientId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ─── Bill ────────────────────────────────────────────────
+            modelBuilder.Entity<Bill>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.TableId).HasMaxLength(100).IsRequired();
+                entity.Property(e => e.TotalAmount).HasPrecision(18, 2);
+                entity.Property(e => e.CurrencyCode).HasMaxLength(10).HasDefaultValue("VND");
+                entity.Property(e => e.Status).HasConversion<int>().HasDefaultValue(BillStatus.Pending);
+                entity.Property(e => e.PaymentMethod).HasConversion<int>().HasDefaultValue(PaymentMethod.Cash);
+                entity.Property(e => e.GuestName).HasMaxLength(150);
+                entity.Property(e => e.IpAddress).HasMaxLength(50);
+                entity.Property(e => e.DeviceFingerprint).HasMaxLength(200);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+
+                entity.HasMany(e => e.Items)
+                    .WithOne(i => i.Bill)
+                    .HasForeignKey(i => i.BillId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(e => e.Audits)
+                    .WithOne(a => a.Bill)
+                    .HasForeignKey(a => a.BillId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ─── BillItem ────────────────────────────────────────────
+            modelBuilder.Entity<BillItem>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.ItemName).HasMaxLength(300).IsRequired();
+                entity.Property(e => e.UnitPrice).HasPrecision(18, 2);
+                entity.Property(e => e.Quantity).HasDefaultValue(1);
+
+                entity.HasOne(e => e.Dish)
+                    .WithMany()
+                    .HasForeignKey(e => e.DishId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.Combo)
+                    .WithMany()
+                    .HasForeignKey(e => e.ComboId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ─── BillAudit ──────────────────────────────────────────
+            modelBuilder.Entity<BillAudit>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.ActorName).HasMaxLength(150);
+                entity.Property(e => e.FromStatus).HasConversion<int>();
+                entity.Property(e => e.ToStatus).HasConversion<int>();
+                entity.Property(e => e.Note).HasMaxLength(1000);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+            });
+
+            // ─── SpamRecord ─────────────────────────────────────────
+            modelBuilder.Entity<SpamRecord>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.IpAddress).HasMaxLength(50);
+                entity.Property(e => e.DeviceFingerprint).HasMaxLength(200);
+                entity.Property(e => e.TableId).HasMaxLength(100);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+
+                entity.HasIndex(e => new { e.PlaceId, e.CreatedAt });
             });
         }
     }

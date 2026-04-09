@@ -107,6 +107,7 @@ namespace TourGuideBackend.Application.Services
                 ImageUrl = d.ImageUrl,
                 BasePrice = d.BasePrice,
                 IsRecommended = d.IsRecommended,
+                IsAvailable = d.IsAvailable,
                 DietaryTags = ParseDietaryTags(d.DietaryTags),
                 OriginalName = viTranslation?.Name ?? string.Empty,
                 Translation = targetTranslation == null ? null : new DishTranslationDto
@@ -132,6 +133,7 @@ namespace TourGuideBackend.Application.Services
                 ImageUrl = d.ImageUrl,
                 BasePrice = d.BasePrice,
                 IsRecommended = d.IsRecommended,
+                IsAvailable = d.IsAvailable,
                 DietaryTags = ParseDietaryTags(d.DietaryTags),
                 OriginalName = string.Empty,
                 Translation = translation == null ? null : new DishTranslationDto

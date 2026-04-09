@@ -28,11 +28,15 @@ public class TokenAuthMiddleware
 
             if (session is not null && session.ExpiresAt > DateTime.UtcNow && session.Account is not null)
             {
-                var claims = new[]
+                var claims = new List<Claim>
                 {
+                    new Claim(ClaimTypes.NameIdentifier, session.Account.Id.ToString()),
                     new Claim(ClaimTypes.Name, session.Account.Username),
                     new Claim(ClaimTypes.Role, session.Account.Role),
                 };
+
+                if (session.Account.PlaceId.HasValue)
+                    claims.Add(new Claim("PlaceId", session.Account.PlaceId.Value.ToString()));
 
                 var identity = new ClaimsIdentity(claims, "SessionToken");
                 context.User = new ClaimsPrincipal(identity);

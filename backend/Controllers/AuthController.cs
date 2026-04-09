@@ -28,6 +28,8 @@ public class AuthController : ControllerBase
     {
         var username = User.FindFirstValue(ClaimTypes.Name) ?? "";
         var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+        var placeIdClaim = User.FindFirstValue("PlaceId");
+        Guid? placeId = Guid.TryParse(placeIdClaim, out var pid) ? pid : null;
 
         return Ok(new AccountResponseDto
         {
@@ -35,6 +37,7 @@ public class AuthController : ControllerBase
             Message = "Authenticated",
             DisplayName = username,
             Role = role,
+            PlaceId = placeId,
         });
     }
 }

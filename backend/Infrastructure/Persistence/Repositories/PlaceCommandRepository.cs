@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TourGuideBackend.Domain.Entities;
+using TourGuideBackend.Domain.Enums;
 using TourGuideBackend.Domain.Repositories;
 
 namespace TourGuideBackend.Infrastructure.Persistence.Repositories
@@ -34,6 +35,9 @@ namespace TourGuideBackend.Infrastructure.Persistence.Repositories
             existing.CoverImageUrl = place.CoverImageUrl;
             existing.PriceRange = place.PriceRange;
             existing.Status = place.Status;
+            existing.IsActive = place.IsActive;
+            existing.ApprovalStatus = place.ApprovalStatus;
+            existing.RejectionReason = place.RejectionReason;
 
             // Replace translations
             _db.PlaceTranslations.RemoveRange(existing.Translations);

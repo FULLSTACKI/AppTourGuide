@@ -14,5 +14,9 @@ namespace TourGuideBackend.Application.DTOs.Auth
         public string? Role { get; set; }
         public string? ProfileCode { get; set; }
         public string? DisplayName { get; set; }
+        /// <summary>
+        /// The Place (food stall / location) this account is linked to, if any.
+        /// </summary>
+        public Guid? PlaceId { get; set; }
     }
 }
